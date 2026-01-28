@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🍅 番茄时钟学习法</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* 导航栏 */
+        nav {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        nav button {
+            background: transparent;
+            border: 2px solid transparent;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        nav button.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        nav button:hover {
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        /* 页面容器 */
+        .page {
+            display: none;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 计时器页面 */
+        .timer-page h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+
+        .mode-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .mode-tabs button {
+            padding: 10px 20px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .mode-tabs button.active {
+            background: #FF6B6B;
+            color: white;
+            border-color: #FF6B6B;
+        }
+
+        .timer-display {
+            text-align: center;
+            margin: 40px 0;
+        }
+
+        .timer-display .time {
+            font-size: 80px;
+            font-family: 'Courier New', monospace;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .current-project {
+            text-align: center;
+            margin: 20px 0;
+            color: #666;
+        }
+
+        .current-project p {
+            margin: 5px 0;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .controls button {
+            padding: 15px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-start {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-start:hover {
+            background: #5568d3;
+            transform: scale(1.05);
+        }
+
+        .btn-pause {
+            background: #ffa500;
+            color: white;
+        }
+
+        .btn-reset {
+            background: #ddd;
+            color: #666;
+        }
+
+        .btn-reset:hover, .btn-pause:hover {
+            transform: scale(1.05);
+        }
+
+        .today-stats {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-top: 30px;
+        }
+
+        .today-stats p {
+            margin: 5px 0;
+            color: #666;
+        }
+
+        /* 记录页面 */
+        .records-page h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filters select {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .records-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .record-group {
+            margin-bottom: 20px;
+        }
+
+        .record-group h3 {
+            color: #667eea;
+            font-size: 16px;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .record-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .record-item .time {
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .record-item .project {
+            margin: 5px 0;
+            font-weight: 500;
+        }
+
+        .record-item .details {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .record-actions {
+            margin-top: 10px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .record-actions button {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .stats-summary {
+            background: #667eea;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .stats-summary p {
+            margin: 5px 0;
+        }
+
+        .export-btn {
+            background: #28a745;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 15px;
+            width: 100%;
+        }
+
+        .export-btn:hover {
+            background: #218838;
+        }
+
+        /* 模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-content h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .modal-content input,
+        .modal-content select,
+        .modal-content textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .modal-content textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .modal-actions button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #ddd;
+            color: #666;
+        }
+
+        .recent-projects {
+            margin: 15px 0;
+        }
+
+        .recent-projects label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .project-list {
+            max-height: 150px;
+            overflow-y: auto;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        .project-option {
+            padding: 8px;
+            cursor: pointer;
+            border-radius: 5px;
+            margin-bottom: 5px;
+        }
+
+        .project-option:hover {
+            background: #f0f0f0;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .page {
+                padding: 20px;
+            }
+
+            .timer-display .time {
+                font-size: 60px;
+            }
+
+            .controls button {
+                padding: 12px 20px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 导航栏 -->
+        <nav>
+            <button class="nav-btn active" data-page="timer">⏰ 计时器</button>
+            <button class="nav-btn" data-page="records">📊 记录</button>
+            <button class="nav-btn" data-page="settings">⚙️ 设置</button>
+        </nav>
+
+        <!-- 计时器页面 -->
+        <div id="timer" class="page timer-page active">
+            <h1>🍅 番茄时钟学习法</h1>
+            
+            <div class="mode-tabs">
+                <button class="mode-btn active" data-mode="work">工作</button>
+                <button class="mode-btn" data-mode="short">短休息</button>
+                <button class="mode-btn" data-mode="long">长休息</button>
+            </div>
+
+            <div class="timer-display">
+                <div class="time" id="timerDisplay">25:00</div>
+            </div>
+
+            <div class="current-project" id="currentProject">
+                <p>点击"开始"按钮选择项目</p>
+            </div>
+
+            <div class="controls">
+                <button class="btn-start" id="startBtn">▶️ 开始</button>
+                <button class="btn-pause" id="pauseBtn" style="display: none;">⏸️ 暂停</button>
+                <button class="btn-reset" id="resetBtn">🔄 重置</button>
+            </div>
+
+            <div class="today-stats">
+                <p>今日完成：<span id="todayCount">0</span> 个番茄钟</p>
+                <p>专注时长：<span id="todayDuration">0</span> 分钟</p>
+            </div>
+        </div>
+
+        <!-- 记录页面 -->
+        <div id="records" class="page">
+            <h2>📊 番茄钟记录</h2>
+            
+            <div class="filters">
+                <select id="dateFilter">
+                    <option value="today">今天</option>
+                    <option value="yesterday">昨天</option>
+                    <option value="week">本周</option>
+                    <option value="month">本月</option>
+                </select>
+                
+                <select id="projectFilter">
+                    <option value="all">全部项目</option>
+                </select>
+            </div>
+
+            <div class="records-list" id="recordsList"></div>
+
+            <div class="stats-summary" id="statsSummary">
+                <p>📈 总计：<span id="totalCount">0</span> 个番茄钟</p>
+                <p>⏱️ 总时长：<span id="totalDuration">0</span> 分钟</p>
+            </div>
+
+            <button class="export-btn" id="exportBtn">📤 导出到日历 (.ics)</button>
+        </div>
+
+        <!-- 设置页面 -->
+        <div id="settings" class="page">
+            <h2>⚙️ 设置</h2>
+            <div style="padding: 20px; text-align: center; color: #666;">
+                <p style="margin: 20px 0;">⏰ 工作时长：<input type="number" id="workDuration" value="25" min="1" max="60" style="width: 60px; padding: 5px;"> 分钟</p>
+                <p style="margin: 20px 0;">☕ 短休息：<input type="number" id="shortBreak" value="5" min="1" max="30" style="width: 60px; padding: 5px;"> 分钟</p>
+                <p style="margin: 20px 0;">🌴 长休息：<input type="number" id="longBreak" value="15" min="1" max="60" style="width: 60px; padding: 5px;"> 分钟</p>
+                <button onclick="saveSettings()" style="margin-top: 20px; padding: 10px 30px; background: #667eea; color: white; border: none; border-radius: 8px; cursor: pointer;">保存设置</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 项目选择模态框 -->
+    <div id="projectModal" class="modal">
+        <div class="modal-content">
+            <h3>开始新的番茄钟</h3>
+            <p>这个番茄钟你要专注什么?</p>
+            
+            <div class="recent-projects">
+                <label>从最近项目选择:</label>
+                <div class="project-list" id="recentProjectsList"></div>
+            </div>
+
+            <p>或直接输入:</p>
+            <input type="text" id="projectInput" placeholder="输入项目名称..." />
+
+            <div class="modal-actions">
+                <button class="btn-primary" id="confirmProjectBtn">开始</button>
+                <button class="btn-secondary" id="cancelProjectBtn">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 完成确认模态框 -->
+    <div id="completeModal" class="modal">
+        <div class="modal-content">
+            <h3>🎉 番茄钟完成!</h3>
+            <p>是否完整完成这个番茄钟?</p>
+            
+            <textarea id="noteInput" placeholder="添加备注 (可选)"></textarea>
+
+            <div class="modal-actions">
+                <button class="btn-primary" onclick="completeSession(true)">✓ 完成</button>
+                <button class="btn-secondary" onclick="completeSession(false)">✗ 中断</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 应用状态
+        let timerState = {
+            mode: 'work',
+            timeLeft: 1500,
+            isRunning: false,
+            timerId: null,
+            currentProject: null,
+            startTime: null,
+            targetEndTime: null, // 目标结束时间
+            pomodoroCount: 0
+        };
+
+        // 默认设置
+        let settings = {
+            workDuration: 25,
+            shortBreakDuration: 5,
+            longBreakDuration: 15,
+            pomodorosUntilLongBreak: 4,
+            soundEnabled: true
+        };
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSettings();
+            loadData();
+            restoreTimerState(); // 恢复计时器状态
+            updateDisplay();
+            updateTodayStats();
+            setupEventListeners();
+            
+            // 每秒检查一次，确保后台运行时也能正确显示
+            setInterval(() => {
+                if (timerState.isRunning && timerState.targetEndTime) {
+                    const now = Date.now();
+                    const remaining = Math.max(0, Math.ceil((timerState.targetEndTime - now) / 1000));
+                    timerState.timeLeft = remaining;
+                    updateDisplay();
+                    
+                    if (remaining === 0) {
+                        handleTimerComplete();
+                    }
+                }
+            }, 1000);
+        });
+
+        function setupEventListeners() {
+            // 导航
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const page = this.dataset.page;
+                    switchPage(page);
+                });
+            });
+
+            // 模式切换
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    if (!timerState.isRunning) {
+                        switchMode(this.dataset.mode);
+                    }
+                });
+            });
+
+            // 计时器控制
+            document.getElementById('startBtn').addEventListener('click', startTimer);
+            document.getElementById('pauseBtn').addEventListener('click', pauseTimer);
+            document.getElementById('resetBtn').addEventListener('click', resetTimer);
+
+            // 项目选择
+            document.getElementById('confirmProjectBtn').addEventListener('click', confirmProject);
+            document.getElementById('cancelProjectBtn').addEventListener('click', () => {
+                document.getElementById('projectModal').classList.remove('active');
+            });
+
+            // 筛选
+            document.getElementById('dateFilter').addEventListener('change', updateRecordsList);
+            document.getElementById('projectFilter').addEventListener('change', updateRecordsList);
+
+            // 导出
+            document.getElementById('exportBtn').addEventListener('click', exportToCalendar);
+        }
+
+        function switchPage(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(page).classList.add('active');
+            document.querySelector(`[data-page="${page}"]`).classList.add('active');
+
+            if (page === 'records') {
+                updateRecordsList();
+                updateProjectFilter();
+            }
+        }
+
+        function switchMode(mode) {
+            timerState.mode = mode;
+            
+            document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector(`[data-mode="${mode}"]`).classList.add('active');
+
+            if (mode === 'work') {
+                timerState.timeLeft = settings.workDuration * 60;
+            } else if (mode === 'short') {
+                timerState.timeLeft = settings.shortBreakDuration * 60;
+            } else {
+                timerState.timeLeft = settings.longBreakDuration * 60;
+            }
+
+            updateDisplay();
+        }
+
+        function startTimer() {
+            if (timerState.mode === 'work' && !timerState.currentProject) {
+                showProjectModal();
+                return;
+            }
+
+            timerState.isRunning = true;
+            
+            // 如果是首次启动或重新启动，设置目标结束时间
+            if (!timerState.targetEndTime) {
+                timerState.startTime = new Date();
+                timerState.targetEndTime = new Date(Date.now() + timerState.timeLeft * 1000);
+                
+                // 保存到localStorage以便恢复
+                saveTimerState();
+            }
+            
+            document.getElementById('startBtn').style.display = 'none';
+            document.getElementById('pauseBtn').style.display = 'inline-block';
+
+            // 使用requestAnimationFrame替代setInterval，更精确
+            function tick() {
+                if (!timerState.isRunning) return;
+
+                const now = Date.now();
+                const remaining = Math.max(0, Math.ceil((timerState.targetEndTime - now) / 1000));
+                
+                timerState.timeLeft = remaining;
+                updateDisplay();
+
+                if (remaining === 0) {
+                    handleTimerComplete();
+                } else {
+                    // 每100ms检查一次，确保精确
+                    timerState.timerId = setTimeout(tick, 100);
+                }
+            }
+
+            tick();
+        }
+
+        function pauseTimer() {
+            timerState.isRunning = false;
+            if (timerState.timerId) {
+                clearTimeout(timerState.timerId);
+                timerState.timerId = null;
+            }
+            
+            document.getElementById('startBtn').style.display = 'inline-block';
+            document.getElementById('pauseBtn').style.display = 'none';
+            
+            saveTimerState();
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            timerState.targetEndTime = null;
+            switchMode(timerState.mode);
+            timerState.currentProject = null;
+            document.getElementById('currentProject').innerHTML = '<p>点击"开始"按钮选择项目</p>';
+            clearTimerState();
+        }
+
+        function updateDisplay() {
+            const minutes = Math.floor(timerState.timeLeft / 60);
+            const seconds = timerState.timeLeft % 60;
+            document.getElementById('timerDisplay').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function handleTimerComplete() {
+            pauseTimer();
+            playSound();
+
+            if (timerState.mode === 'work') {
+                showCompleteModal();
+            } else {
+                alert('休息时间结束！准备开始下一个番茄钟吧！');
+                switchMode('work');
+            }
+        }
+
+        function showProjectModal() {
+            const modal = document.getElementById('projectModal');
+            const projectsList = document.getElementById('recentProjectsList');
+            
+            // 加载最近项目
+            const projects = getRecentProjects();
+            projectsList.innerHTML = projects.map(p => 
+                `<div class="project-option" onclick="selectProject('${p.name}')">${p.name}</div>`
+            ).join('');
+
+            modal.classList.add('active');
+            document.getElementById('projectInput').focus();
+        }
+
+        function selectProject(name) {
+            document.getElementById('projectInput').value = name;
+        }
+
+        function confirmProject() {
+            const projectName = document.getElementById('projectInput').value.trim();
+            if (!projectName) {
+                alert('请输入项目名称');
+                return;
+            }
+
+            timerState.currentProject = projectName;
+            document.getElementById('projectModal').classList.remove('active');
+            document.getElementById('currentProject').innerHTML = `
+                <p>📝 当前专注: ${projectName}</p>
+                <p>⏰ 开始时间: ${new Date().toLocaleTimeString('zh-CN', {hour: '2-digit', minute: '2-digit'})}</p>
+            `;
+            document.getElementById('projectInput').value = '';
+            
+            startTimer();
+        }
+
+        function showCompleteModal() {
+            document.getElementById('completeModal').classList.add('active');
+        }
+
+        function completeSession(completed) {
+            const endTime = new Date();
+            const session = {
+                id: Date.now().toString(),
+                projectName: timerState.currentProject,
+                startTime: timerState.startTime.toISOString(),
+                endTime: endTime.toISOString(),
+                duration: settings.workDuration,
+                completed: completed,
+                note: document.getElementById('noteInput').value.trim(),
+                date: new Date().toISOString().split('T')[0]
+            };
+
+            saveSession(session);
+            document.getElementById('completeModal').classList.remove('active');
+            document.getElementById('noteInput').value = '';
+
+            timerState.pomodoroCount++;
+            updateTodayStats();
+
+            // 自动切换到休息
+            if (timerState.pomodoroCount % settings.pomodorosUntilLongBreak === 0) {
+                switchMode('long');
+            } else {
+                switchMode('short');
+            }
+
+            timerState.currentProject = null;
+            timerState.targetEndTime = null;
+            document.getElementById('currentProject').innerHTML = '<p>点击"开始"按钮选择项目</p>';
+            clearTimerState();
+        }
+
+        function saveSession(session) {
+            const data = getData();
+            data.sessions.push(session);
+            
+            // 更新项目列表
+            const projectIndex = data.projects.findIndex(p => p.name === session.projectName);
+            if (projectIndex >= 0) {
+                data.projects[projectIndex].totalSessions++;
+                data.projects[projectIndex].totalMinutes += session.duration;
+                data.projects[projectIndex].lastUsed = session.startTime;
+            } else {
+                data.projects.push({
+                    name: session.projectName,
+                    lastUsed: session.startTime,
+                    totalSessions: 1,
+                    totalMinutes: session.duration
+                });
+            }
+
+            saveData(data);
+        }
+
+        function updateTodayStats() {
+            const today = new Date().toISOString().split('T')[0];
+            const sessions = getData().sessions.filter(s => s.date === today && s.completed);
+            
+            const count = sessions.length;
+            const duration = sessions.reduce((sum, s) => sum + s.duration, 0);
+
+            document.getElementById('todayCount').textContent = count;
+            document.getElementById('todayDuration').textContent = duration;
+        }
+
+        function getRecentProjects() {
+            return getData().projects
+                .sort((a, b) => new Date(b.lastUsed) - new Date(a.lastUsed))
+                .slice(0, 5);
+        }
+
+        function updateProjectFilter() {
+            const select = document.getElementById('projectFilter');
+            const projects = getData().projects;
+            
+            select.innerHTML = '<option value="all">全部项目</option>' +
+                projects.map(p => `<option value="${p.name}">${p.name}</option>`).join('');
+        }
+
+        function updateRecordsList() {
+            const dateFilter = document.getElementById('dateFilter').value;
+            const projectFilter = document.getElementById('projectFilter').value;
+            
+            let sessions = getData().sessions.filter(s => {
+                const sessionDate = new Date(s.date);
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+
+                let matchDate = true;
+                if (dateFilter === 'today') {
+                    matchDate = s.date === today.toISOString().split('T')[0];
+                } else if (dateFilter === 'yesterday') {
+                    const yesterday = new Date(today);
+                    yesterday.setDate(yesterday.getDate() - 1);
+                    matchDate = s.date === yesterday.toISOString().split('T')[0];
+                } else if (dateFilter === 'week') {
+                    const weekAgo = new Date(today);
+                    weekAgo.setDate(weekAgo.getDate() - 7);
+                    matchDate = sessionDate >= weekAgo;
+                } else if (dateFilter === 'month') {
+                    const monthAgo = new Date(today);
+                    monthAgo.setMonth(monthAgo.getMonth() - 1);
+                    matchDate = sessionDate >= monthAgo;
+                }
+
+                const matchProject = projectFilter === 'all' || s.projectName === projectFilter;
+                return matchDate && matchProject;
+            });
+
+            // 按日期分组
+            const grouped = {};
+            sessions.forEach(s => {
+                if (!grouped[s.date]) grouped[s.date] = [];
+                grouped[s.date].push(s);
+            });
+
+            const listHtml = Object.keys(grouped).sort().reverse().map(date => {
+                const dateObj = new Date(date);
+                const dateStr = dateObj.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
+                
+                const items = grouped[date].map(s => `
+                    <div class="record-item">
+                        <div class="time">🍅 ${new Date(s.startTime).toLocaleTimeString('zh-CN', {hour: '2-digit', minute: '2-digit'})} - ${new Date(s.endTime).toLocaleTimeString('zh-CN', {hour: '2-digit', minute: '2-digit'})}</div>
+                        <div class="project">📝 ${s.projectName}</div>
+                        <div class="details">⏱️ ${s.duration}分钟 | ${s.completed ? '✓ 完成' : '✗ 中断'}</div>
+                        ${s.note ? `<div class="details">💭 ${s.note}</div>` : ''}
+                    </div>
+                `).join('');
+
+                return `
+                    <div class="record-group">
+                        <h3>📅 ${dateStr}</h3>
+                        ${items}
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('recordsList').innerHTML = listHtml || '<p style="text-align: center; color: #999; padding: 40px;">暂无记录</p>';
+
+            // 更新统计
+            const totalCount = sessions.length;
+            const totalDuration = sessions.reduce((sum, s) => sum + s.duration, 0);
+            document.getElementById('totalCount').textContent = totalCount;
+            document.getElementById('totalDuration').textContent = totalDuration;
+        }
+
+        function exportToCalendar() {
+            const sessions = getData().sessions.filter(s => s.completed);
+            if (sessions.length === 0) {
+                alert('没有可导出的记录');
+                return;
+            }
+
+            let icsContent = `BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//番茄时钟//Pomodoro Timer//CN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+`;
+
+            sessions.forEach(session => {
+                const start = new Date(session.startTime);
+                const end = new Date(session.endTime);
+                
+                icsContent += `BEGIN:VEVENT
+UID:pomodoro-${session.id}@pomodoro-timer.local
+DTSTAMP:${formatDateForICS(start)}
+DTSTART:${formatDateForICS(start)}
+DTEND:${formatDateForICS(end)}
+SUMMARY:🍅 ${session.projectName} - 番茄钟
+DESCRIPTION:时长: ${session.duration}分钟\\n状态: ${session.completed ? '完成' : '中断'}${session.note ? '\\n备注: ' + session.note : ''}
+STATUS:CONFIRMED
+END:VEVENT
+`;
+            });
+
+            icsContent += 'END:VCALENDAR';
+
+            const blob = new Blob([icsContent], { type: 'text/calendar' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `pomodoro-${new Date().toISOString().split('T')[0]}.ics`;
+            a.click();
+            URL.revokeObjectURL(url);
+
+            alert('日历文件已下载！请导入到你的日历应用中。');
+        }
+
+        function formatDateForICS(date) {
+            return date.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+        }
+
+        function playSound() {
+            // 简单的声音提示
+            const audio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBTGH0fPTgjMGHm7A7+OZSA0PVKvn77BdGAg+ltryxnMlBSl+zPLaizsIGGS57OihUBELTKXh8bllHAU2jdXzzn0pBSd6y/HdklALElyx6+ukVRIJQ5zd8sFuJAUuhM/z1oU6BxhlvOvmnU0ODlOo5O+zYBoGPJLY88p2KAUme8rx3I4+CRVbsOvpo1MRCkeh3vLCcSYELoXQ89aFOgcZZLzr5p1NDBA7kdfyx3ImBCmAy/DaizoHG2i+7OSaSwwPU6jk77FcGgg6kdfy');
+            audio.play().catch(() => {});
+        }
+
+        function getData() {
+            const defaultData = {
+                sessions: [],
+                projects: [],
+                settings: settings
+            };
+            
+            const stored = localStorage.getItem('pomodoroData');
+            return stored ? JSON.parse(stored) : defaultData;
+        }
+
+        function saveData(data) {
+            localStorage.setItem('pomodoroData', JSON.stringify(data));
+        }
+
+        function loadData() {
+            const data = getData();
+            if (data.settings) {
+                settings = { ...settings, ...data.settings };
+            }
+        }
+
+        function loadSettings() {
+            document.getElementById('workDuration').value = settings.workDuration;
+            document.getElementById('shortBreak').value = settings.shortBreakDuration;
+            document.getElementById('longBreak').value = settings.longBreakDuration;
+        }
+
+        function saveSettings() {
+            settings.workDuration = parseInt(document.getElementById('workDuration').value);
+            settings.shortBreakDuration = parseInt(document.getElementById('shortBreak').value);
+            settings.longBreakDuration = parseInt(document.getElementById('longBreak').value);
+            
+            const data = getData();
+            data.settings = settings;
+            saveData(data);
+
+            switchMode(timerState.mode);
+            alert('设置已保存！');
+        }
+
+        // 保存计时器状态到localStorage
+        function saveTimerState() {
+            const state = {
+                mode: timerState.mode,
+                timeLeft: timerState.timeLeft,
+                isRunning: timerState.isRunning,
+                currentProject: timerState.currentProject,
+                startTime: timerState.startTime ? timerState.startTime.toISOString() : null,
+                targetEndTime: timerState.targetEndTime ? timerState.targetEndTime.getTime() : null,
+                pomodoroCount: timerState.pomodoroCount
+            };
+            localStorage.setItem('pomodoroTimerState', JSON.stringify(state));
+        }
+
+        // 从localStorage恢复计时器状态
+        function restoreTimerState() {
+            const stored = localStorage.getItem('pomodoroTimerState');
+            if (!stored) return;
+
+            try {
+                const state = JSON.parse(stored);
+                
+                // 恢复基本状态
+                timerState.mode = state.mode;
+                timerState.currentProject = state.currentProject;
+                timerState.pomodoroCount = state.pomodoroCount;
+                
+                // 如果有正在运行的计时器
+                if (state.targetEndTime && state.isRunning) {
+                    const now = Date.now();
+                    const remaining = Math.max(0, Math.ceil((state.targetEndTime - now) / 1000));
+                    
+                    if (remaining > 0) {
+                        // 计时器还在运行中
+                        timerState.timeLeft = remaining;
+                        timerState.targetEndTime = new Date(state.targetEndTime);
+                        timerState.startTime = state.startTime ? new Date(state.startTime) : null;
+                        timerState.isRunning = true;
+                        
+                        // 更新UI
+                        document.getElementById('startBtn').style.display = 'none';
+                        document.getElementById('pauseBtn').style.display = 'inline-block';
+                        
+                        if (timerState.currentProject) {
+                            document.getElementById('currentProject').innerHTML = `
+                                <p>📝 当前专注: ${timerState.currentProject}</p>
+                                <p>⏰ 开始时间: ${timerState.startTime ? new Date(timerState.startTime).toLocaleTimeString('zh-CN', {hour: '2-digit', minute: '2-digit'}) : ''}</p>
+                            `;
+                        }
+                        
+                        // 恢复计时
+                        startTimer();
+                    } else {
+                        // 时间已到但用户没有确认，显示完成对话框
+                        if (timerState.mode === 'work' && timerState.currentProject) {
+                            handleTimerComplete();
+                        }
+                    }
+                } else {
+                    // 计时器已暂停
+                    timerState.timeLeft = state.timeLeft;
+                    switchMode(state.mode);
+                }
+                
+                // 更新模式按钮状态
+                document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+                document.querySelector(`[data-mode="${timerState.mode}"]`).classList.add('active');
+                
+            } catch (e) {
+                console.error('恢复计时器状态失败', e);
+                clearTimerState();
+            }
+        }
+
+        // 清除计时器状态
+        function clearTimerState() {
+            localStorage.removeItem('pomodoroTimerState');
+        }
+    </script>
+</body>
+</html>
